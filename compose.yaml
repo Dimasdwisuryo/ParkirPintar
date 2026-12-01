@@ -1,4 +1,5 @@
 name: parkirpintar
+invalid_deploy_test: true
 
 services:
 
