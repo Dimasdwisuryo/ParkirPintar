@@ -53,6 +53,7 @@ pipeline {
 
         stage('Deploy') {
             steps {
+                bat 'exit /b 1'
                 script {
                     try {
                         withCredentials([
