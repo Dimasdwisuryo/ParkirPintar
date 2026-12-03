@@ -45,10 +45,8 @@ pipeline {
                 ]) {
                     bat '@powershell -NoProfile -Command "$env:DH_PASS | docker login -u $env:DH_USER --password-stdin"'
 
-                    // [SIMULASI QUALITY GATE TAHAP 1] Kegagalan terkendali pada stage Push Image
-                    bat 'echo [QUALITY GATE FAILED] Simulasi kegagalan push image ke Docker Hub registry && exit /b 1'
-                    // bat 'docker push %IMAGE%:%BUILD_NUMBER%'
-                    // bat 'docker push %IMAGE%:latest'
+                    bat 'docker push %IMAGE%:%BUILD_NUMBER%'
+                    bat 'docker push %IMAGE%:latest'
                 }
             }
         }
