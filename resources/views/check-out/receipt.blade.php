@@ -127,28 +127,49 @@
                 <thead>
                     <tr>
                         <th colspan="2" style="font-size: 10px; font-weight: bold; color: #8A958F; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding-bottom: 6px;">
-                            RINCIAN BIAYA
+                            RINCIAN PEMBAYARAN
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="padding: 2px 0; font-size: 12px; color: #102D21; text-align: left;">Jam ke-1</td>
-                        <td style="padding: 2px 0; font-size: 12px; font-weight: bold; color: #102D21; text-align: right;">Rp{{ number_format($firstHourRate ?? 5000, 0, ',', '.') }}</td>
-                    </tr>
-                    @php
-                        $extraHours = max(0, ($billableHours ?? 1) - 1);
-                        $extraFee = $extraHours * ($nextHourRate ?? 3000);
-                    @endphp
-                    <tr>
-                        <td style="padding: 2px 0; font-size: 12px; color: #102D21; text-align: left;">Jam berikutnya ({{ $extraHours }} jam × Rp{{ number_format($nextHourRate ?? 3000, 0, ',', '.') }})</td>
-                        <td style="padding: 2px 0; font-size: 12px; font-weight: bold; color: #102D21; text-align: right;">Rp{{ number_format($extraFee, 0, ',', '.') }}</td>
-                    </tr>
+                    @if(($transaction->fee ?? 0) === 0)
+                        <tr>
+                            <td style="padding: 2px 0; font-size: 12px; color: #102D21; text-align: left;">Tarif Parkir (Grace Period ≤ 15 menit)</td>
+                            <td style="padding: 2px 0; font-size: 12px; font-weight: bold; color: #102D21; text-align: right;">Rp0</td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td style="padding: 2px 0; font-size: 12px; color: #102D21; text-align: left;">Jam ke-1</td>
+                            <td style="padding: 2px 0; font-size: 12px; font-weight: bold; color: #102D21; text-align: right;">Rp{{ number_format($firstHourRate ?? 5000, 0, ',', '.') }}</td>
+                        </tr>
+                        @php
+                            $extraHours = max(0, ($billableHours ?? 1) - 1);
+                            $extraFee = $extraHours * ($nextHourRate ?? 3000);
+                        @endphp
+                        <tr>
+                            <td style="padding: 2px 0; font-size: 12px; color: #102D21; text-align: left;">Jam berikutnya ({{ $extraHours }} jam × Rp{{ number_format($nextHourRate ?? 3000, 0, ',', '.') }})</td>
+                            <td style="padding: 2px 0; font-size: 12px; font-weight: bold; color: #102D21; text-align: right;">Rp{{ number_format($extraFee, 0, ',', '.') }}</td>
+                        </tr>
+                    @endif
                 </tbody>
                 <tfoot>
                     <tr style="border-top: 2px dashed #102D21;">
-                        <td style="padding: 8px 0 2px 0; font-size: 12px; font-weight: 900; color: #102D21; text-transform: uppercase; text-align: left;">TOTAL DIBAYAR</td>
-                        <td style="padding: 8px 0 2px 0; font-size: 18px; font-weight: 900; color: #102D21; text-align: right;">Rp{{ number_format($transaction->fee ?? 0, 0, ',', '.') }}</td>
+                        <td style="padding: 8px 0 4px 0; font-size: 12px; font-weight: 900; color: #102D21; text-transform: uppercase; text-align: left;">Total</td>
+                        <td style="padding: 8px 0 4px 0; font-size: 18px; font-weight: 900; color: #102D21; text-align: right;">Rp{{ number_format($transaction->fee ?? 0, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 2px 0; font-size: 11px; color: #617068; text-align: left;">
+                            {{ ($paymentMethod ?? 'Tunai') === 'QRIS' ? 'Uang Dibayarkan (QRIS)' : 'Uang Dibayarkan (Tunai)' }}
+                        </td>
+                        <td style="padding: 2px 0; font-size: 12px; font-weight: 700; color: #102D21; text-align: right;">
+                            Rp{{ number_format($cashReceived ?? ($transaction->fee ?? 0), 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 2px 0; font-size: 11px; color: #617068; text-align: left;">Kembalian</td>
+                        <td style="padding: 2px 0; font-size: 12px; font-weight: 700; color: #536B20; text-align: right;">
+                            Rp{{ number_format($changeAmount ?? 0, 0, ',', '.') }}
+                        </td>
                     </tr>
                 </tfoot>
             </table>
@@ -159,7 +180,7 @@
                     <tr>
                         <td style="padding: 4px 0; text-align: left;">
                             <div style="font-size: 10px; color: #8A958F;">Metode Pembayaran</div>
-                            <div style="font-size: 12px; font-weight: bold; color: #102D21;">{{ session('payment_method') ?? 'Tunai' }}</div>
+                            <div style="font-size: 12px; font-weight: bold; color: #102D21;">{{ $paymentMethod ?? 'Tunai' }}</div>
                         </td>
                         <td style="padding: 4px 0; text-align: right;">
                             <div style="font-size: 10px; color: #8A958F;">Petugas</div>

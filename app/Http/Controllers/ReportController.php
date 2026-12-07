@@ -89,7 +89,10 @@ class ReportController extends Controller
         $dateFrom = $request->input('date_from');
         $dateTo   = $request->input('date_to');
 
-        if (!$dateFrom || !$dateTo) {
+        $isCustomPeriod = $period === 'custom' || (!$period && $dateFrom && $dateTo);
+
+        if (!$isCustomPeriod) {
+            $period = $period ?: 'this_month';
             match ($period) {
                 'today' => [
                     $dateFrom = $now->toDateString(),
@@ -112,6 +115,9 @@ class ReportController extends Controller
                     $dateTo   = $now->toDateString(),
                 ],
             };
+        } elseif (!$dateFrom || !$dateTo) {
+            $dateFrom = $dateFrom ?: $now->copy()->startOfMonth()->toDateString();
+            $dateTo   = $dateTo ?: $now->toDateString();
         }
 
         $vehicleType = $request->input('vehicle_type');
@@ -157,16 +163,31 @@ class ReportController extends Controller
 
         $avgPerDay = round($totalCount / $daysDiff);
 
-        // Okupansi area
+        // Okupansi area (dinamis mengikuti filter area & jenis kendaraan)
         $activeAreas = ParkingArea::withCount([
             'activeTransactions as active_motor' => fn ($q) => $q->where('vehicle_type', 'motorcycle'),
             'activeTransactions as active_car'   => fn ($q) => $q->where('vehicle_type', 'car'),
-        ])->where('is_active', true)->get();
+        ])
+            ->where('is_active', true)
+            ->when($areaId, fn ($q) => $q->where('id', $areaId))
+            ->get();
 
-        $totalCapacity = $activeAreas->sum(fn ($a) => $a->capacity_car + $a->capacity_motorcycle);
-        $totalOccupied = $activeAreas->sum(fn ($a) => $a->active_motor + $a->active_car);
+        $totalCapacity = $activeAreas->sum(function ($a) use ($vehicleType) {
+            return match ($vehicleType) {
+                'car'        => $a->capacity_car,
+                'motorcycle' => $a->capacity_motorcycle,
+                default      => $a->capacity_car + $a->capacity_motorcycle,
+            };
+        });
+        $totalOccupied = $activeAreas->sum(function ($a) use ($vehicleType) {
+            return match ($vehicleType) {
+                'car'        => $a->active_car,
+                'motorcycle' => $a->active_motor,
+                default      => $a->active_motor + $a->active_car,
+            };
+        });
         $avgOccupancyPercent = $totalCapacity > 0 ? round(($totalOccupied / $totalCapacity) * 100, 1) : 0;
-        $peakOccupancyPercent = $avgOccupancyPercent > 0 ? min(100, (int) round($avgOccupancyPercent * 1.3)) : 89;
+        $peakOccupancyPercent = $avgOccupancyPercent > 0 ? min(100, (int) round($avgOccupancyPercent * 1.3)) : 0;
 
         // Pendapatan bulanan 12 bulan (Jan - Des)
         $currentYear = $endDate->year;
@@ -183,7 +204,7 @@ class ReportController extends Controller
                 ->when($areaId, fn ($q) => $q->where('parking_area_id', $areaId))
                 ->sum('fee');
 
-            $monthlyRevenueData[] = round($sumMonth / 1_000_000, 2);
+            $monthlyRevenueData[] = round($sumMonth / 1_000_000, 4);
         }
 
         // FR-24: Pendapatan per hari

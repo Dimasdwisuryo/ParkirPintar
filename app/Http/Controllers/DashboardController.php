@@ -50,18 +50,43 @@ class DashboardController extends Controller
             ->count();
         $motorcycleOccupancyRate = $capacityMotorcycle > 0 ? min(100, (int) round(($occupiedMotorcycles / $capacityMotorcycle) * 100)) : 0;
 
+        $yesterday = $today->copy()->subDay();
+
         // KPI 3: Transaksi Hari Ini
         $transactionsCompletedToday = ParkingTransaction::where('status', 'completed')
             ->whereDate('check_out_at', $today)
             ->count();
         $totalTransactionsToday = ParkingTransaction::whereDate('check_in_at', $today)->count();
         $displayedTransactions = $transactionsCompletedToday > 0 ? $transactionsCompletedToday : $totalTransactionsToday;
-        $transactionChangePercentage = '+12,4%';
+
+        $transactionsYesterday = ParkingTransaction::where('status', 'completed')
+            ->whereDate('check_out_at', $yesterday)
+            ->count();
+        if ($transactionsYesterday > 0) {
+            $trxDiffPct = round((($displayedTransactions - $transactionsYesterday) / $transactionsYesterday) * 100, 1);
+            $transactionChangePercentage = ($trxDiffPct >= 0 ? '+' : '') . str_replace('.', ',', (string) $trxDiffPct) . '%';
+        } elseif ($displayedTransactions > 0) {
+            $transactionChangePercentage = '+' . $displayedTransactions . ' hari ini';
+        } else {
+            $transactionChangePercentage = '0%';
+        }
 
         // KPI 4: Pendapatan Hari Ini
         $revenueToday = (int) ParkingTransaction::where('status', 'completed')
             ->whereDate('check_out_at', $today)
             ->sum('fee');
+        $revenueYesterday = (int) ParkingTransaction::where('status', 'completed')
+            ->whereDate('check_out_at', $yesterday)
+            ->sum('fee');
+        if ($revenueYesterday > 0) {
+            $revDiffPct = round((($revenueToday - $revenueYesterday) / $revenueYesterday) * 100, 1);
+            $revenueChangePercentage = ($revDiffPct >= 0 ? '+' : '') . str_replace('.', ',', (string) $revDiffPct) . '%';
+        } elseif ($revenueToday > 0) {
+            $revenueChangePercentage = '+100%';
+        } else {
+            $revenueChangePercentage = '0%';
+        }
+
         $revenueTarget = 5500000; // Target Rp 5,5 jt
         $revenueTargetRate = $revenueTarget > 0 ? min(100, (int) round(($revenueToday / $revenueTarget) * 100)) : 0;
 
@@ -101,32 +126,30 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
-        // Tren Kendaraan (Jam 06:00 s/d 21:00)
+        // Tren Kendaraan (6 interval waktu hari ini, data aktual dari database)
         $chartHours = ['06:00', '09:00', '12:00', '15:00', '18:00', '21:00'];
+        $hourBuckets = [
+            [0, 7],
+            [8, 10],
+            [11, 13],
+            [14, 16],
+            [17, 19],
+            [20, 23],
+        ];
         $checkInsHourly = [];
         $checkOutsHourly = [];
 
-        foreach ($chartHours as $h) {
-            $hourNum = (int) substr($h, 0, 2);
-            $inCount = ParkingTransaction::whereDate('check_in_at', $today)
-                ->whereBetween('check_in_at', [
-                    $today->copy()->setTime(max(0, $hourNum - 1), 0, 0),
-                    $today->copy()->setTime(min(23, $hourNum + 1), 59, 59)
-                ])->count();
-            $outCount = ParkingTransaction::whereDate('check_out_at', $today)
-                ->whereBetween('check_out_at', [
-                    $today->copy()->setTime(max(0, $hourNum - 1), 0, 0),
-                    $today->copy()->setTime(min(23, $hourNum + 1), 59, 59)
-                ])->count();
+        foreach ($hourBuckets as [$startHour, $endHour]) {
+            $bucketStart = $today->copy()->setTime($startHour, 0, 0)->utc();
+            $bucketEnd = $today->copy()->setTime($endHour, 59, 59)->utc();
+
+            $inCount = ParkingTransaction::whereBetween('check_in_at', [$bucketStart, $bucketEnd])->count();
+            $outCount = ParkingTransaction::where('status', 'completed')
+                ->whereBetween('check_out_at', [$bucketStart, $bucketEnd])
+                ->count();
 
             $checkInsHourly[] = $inCount;
             $checkOutsHourly[] = $outCount;
-        }
-
-        // Jika belum ada data transaksi hari ini, sediakan kurva representatif agar grafik tetap estetik sesuai desain Figma
-        if (array_sum($checkInsHourly) === 0 && array_sum($checkOutsHourly) === 0) {
-            $checkInsHourly = [12, 18, 35, 48, 40, 52];
-            $checkOutsHourly = [8, 11, 24, 30, 28, 42];
         }
 
         return view('dashboard', compact(
@@ -143,6 +166,7 @@ class DashboardController extends Controller
             'displayedTransactions',
             'transactionChangePercentage',
             'revenueDisplay',
+            'revenueChangePercentage',
             'revenueTargetRate',
             'areaOccupancies',
             'totalAvailableSlots',

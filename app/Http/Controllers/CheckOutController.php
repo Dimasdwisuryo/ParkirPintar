@@ -97,9 +97,24 @@ class CheckOutController extends Controller
                 search: $request->input('search')
             );
 
+            $paymentMethod = $request->input('payment_method', 'Tunai');
+            $fee = (int) ($transaction->fee ?? 0);
+            $cashReceived = $paymentMethod === 'QRIS'
+                ? $fee
+                : max($fee, (int) $request->input('cash_received', $fee));
+            $changeAmount = max(0, $cashReceived - $fee);
+
+            $request->session()->put("receipt_payment_{$transaction->id}", [
+                'payment_method' => $paymentMethod,
+                'cash_received'  => $cashReceived,
+                'change_amount'  => $changeAmount,
+            ]);
+
             return redirect()
                 ->route('check-out.receipt', $transaction->id)
-                ->with('payment_method', $request->input('payment_method', 'Tunai'))
+                ->with('payment_method', $paymentMethod)
+                ->with('cash_received', $cashReceived)
+                ->with('change_amount', $changeAmount)
                 ->with('success', 'Check-out berhasil.');
 
         } catch (\RuntimeException $e) {
@@ -130,13 +145,22 @@ class CheckOutController extends Controller
         $firstHourRate = $isCar ? 5000 : 2000;
         $nextHourRate  = $isCar ? 3000 : 1000;
 
+        $paymentInfo   = session("receipt_payment_{$transaction->id}", []);
+        $paymentMethod = session('payment_method') ?? ($paymentInfo['payment_method'] ?? 'Tunai');
+        $fee           = (int) ($transaction->fee ?? 0);
+        $cashReceived  = (int) (session('cash_received') ?? ($paymentInfo['cash_received'] ?? $fee));
+        $changeAmount  = (int) (session('change_amount') ?? ($paymentInfo['change_amount'] ?? max(0, $cashReceived - $fee)));
+
         return view('check-out.receipt', compact(
             'transaction',
             'formattedDuration',
             'formattedFee',
             'billableHours',
             'firstHourRate',
-            'nextHourRate'
+            'nextHourRate',
+            'paymentMethod',
+            'cashReceived',
+            'changeAmount'
         ));
     }
 }

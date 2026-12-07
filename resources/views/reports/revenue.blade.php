@@ -163,7 +163,7 @@
                         {{ $revenueGrowth >= 0 ? '+' : '' }}{{ $revenueGrowth }}%
                     </span> dari periode lalu
                 @else
-                    +12,8% dari periode lalu
+                    0% dari periode lalu
                 @endif
             </span>
         </div>
@@ -177,7 +177,7 @@
                 </span>
             </div>
             <span class="text-xs text-[#859089]">
-                {{ $avgPerDay > 0 ? $avgPerDay : '294' }} transaksi per hari
+                {{ number_format($avgPerDay, 0, ',', '.') }} transaksi per hari
             </span>
         </div>
 
@@ -186,7 +186,7 @@
             <span class="text-xs font-medium text-[#617068]">Rata-rata okupansi</span>
             <div class="my-2">
                 <span class="text-2xl font-bold text-[#102D21] tracking-tight">
-                    {{ $avgOccupancyPercent > 0 ? number_format($avgOccupancyPercent, 1, ',', '.') : '68,4' }}%
+                    {{ number_format($avgOccupancyPercent, 1, ',', '.') }}%
                 </span>
             </div>
             <span class="text-xs text-[#859089]">
@@ -360,10 +360,6 @@
         if (!ctx) return;
 
         const monthlyData = @json($monthlyRevenueData ?? array_fill(0, 12, 0));
-        // Fallback demo values if all months are 0 in fresh test database
-        const displayData = monthlyData.some(v => v > 0)
-            ? monthlyData
-            : [12.4, 18.2, 14.5, 26.8, 22.1, 35.4, 31.8, 42.0, 34.6, 48.2, 44.5, 56.8];
 
         new Chart(ctx, {
             type: 'bar',
@@ -371,7 +367,7 @@
                 labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                 datasets: [{
                     label: 'Pendapatan (Juta Rp)',
-                    data: displayData,
+                    data: monthlyData,
                     backgroundColor: '#234D39',
                     hoverBackgroundColor: '#102D21',
                     borderRadius: 8,
@@ -396,7 +392,8 @@
                         displayColors: false,
                         callbacks: {
                             label: function (context) {
-                                return 'Pendapatan: Rp ' + context.parsed.y.toLocaleString('id-ID') + ' jt';
+                                const rupiah = Math.round(context.parsed.y * 1000000);
+                                return 'Pendapatan: Rp ' + rupiah.toLocaleString('id-ID');
                             }
                         }
                     }

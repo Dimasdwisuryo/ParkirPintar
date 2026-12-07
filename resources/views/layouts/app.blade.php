@@ -55,8 +55,11 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        body {
+        html, body, h1, h2, h3, h4, h5, h6, button, input, select, textarea, table {
             font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+
+        body {
             background-color: #F4F6F4;
             color: #102D21;
             margin: 0;
@@ -91,7 +94,7 @@
 
 <div class="flex min-h-screen">
     {{-- Left Sidebar (Fixed 256px / w-64) --}}
-    <aside class="w-64 fixed inset-y-0 left-0 bg-gradient-to-b from-[#102D21] to-[#14271E] text-white flex flex-col justify-between p-5 z-40 select-none shadow-lg">
+    <aside class="w-64 fixed inset-y-0 left-0 bg-gradient-to-b from-[#102D21] to-[#14271E] text-white flex flex-col justify-between gap-6 p-5 z-40 select-none shadow-lg overflow-y-auto">
         <div>
             {{-- Brand Header --}}
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2 py-1 group">
@@ -107,7 +110,7 @@
             </div>
 
             {{-- Menu Navigasi --}}
-            <nav class="flex flex-col gap-1.5">
+            <nav class="flex flex-col gap-1.5 mb-6">
                 {{-- 1. Dashboard --}}
                 <a href="{{ route('dashboard') }}"
                    class="flex items-center gap-3.5 px-4 py-3 rounded-2xl text-xs font-bold transition {{ request()->routeIs('dashboard') ? 'bg-[#D5F067] text-[#102D21] shadow-xs' : 'text-[#8A958F] hover:text-white hover:bg-[#173F2E]' }}">
@@ -239,14 +242,15 @@
                 </span>
             </form>
 
-            {{-- Right Header Actions --}}
+            {{-- Right Header Actions (Hanya tampil di halaman Dashboard) --}}
             <div class="flex items-center gap-3">
-                {{-- Primary Action Button --}}
-                <a href="{{ route('check-in.create') }}"
-                   class="px-4 py-2 rounded-xl bg-[#173F2E] hover:bg-[#234D39] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition active:scale-98">
-                    <i class="bi bi-plus-lg text-xs font-bold"></i>
-                    <span>Check-in Baru</span>
-                </a>
+                @if(request()->routeIs('dashboard'))
+                    <a href="{{ route('check-in.create') }}"
+                       class="px-4 py-2 rounded-xl bg-[#173F2E] hover:bg-[#234D39] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition active:scale-98">
+                        <i class="bi bi-plus-lg text-xs font-bold"></i>
+                        <span>Check-in Baru</span>
+                    </a>
+                @endif
             </div>
         </header>
 

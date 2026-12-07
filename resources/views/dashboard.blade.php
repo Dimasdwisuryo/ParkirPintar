@@ -27,97 +27,97 @@
 </div>
 
 {{-- 2. KPI Summary Cards (Grid 4 Kolom) --}}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     {{-- Card 1: MOBIL TERPARKIR --}}
-    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-5 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
+    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-4 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
         <div>
             <div class="flex items-center justify-between">
-                <div class="w-10 h-10 rounded-xl bg-[#EEF2EF] text-[#173F2E] flex items-center justify-center text-lg">
+                <div class="w-9 h-9 rounded-xl bg-[#EEF2EF] text-[#173F2E] flex items-center justify-center text-base">
                     <i class="bi bi-car-front-fill"></i>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF5D6] text-[#536B20]">
                     +{{ $carsToday }} hari ini
                 </span>
             </div>
-            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-4 mb-1">
+            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-3 mb-1">
                 MOBIL TERPARKIR
             </div>
-            <div class="flex items-baseline">
-                <span class="text-3xl font-extrabold text-[#102D21] tracking-tight">{{ $occupiedCars }}</span>
-                <span class="text-xs text-[#8A958F] font-semibold ml-2">dari {{ $capacityCar }} slot</span>
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-2xl font-extrabold text-[#102D21] tracking-tight">{{ $occupiedCars }}</span>
+                <span class="text-xs text-[#8A958F] font-semibold whitespace-nowrap">dari {{ $capacityCar }} slot</span>
             </div>
         </div>
-        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-4">
+        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-3">
             <div class="bg-[#173F2E] h-full rounded-full transition-all duration-700" style="width: {{ $carOccupancyRate }}%"></div>
         </div>
     </div>
 
     {{-- Card 2: MOTOR TERPARKIR --}}
-    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-5 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
+    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-4 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
         <div>
             <div class="flex items-center justify-between">
-                <div class="w-10 h-10 rounded-xl bg-[#F1F7E4] text-[#718826] flex items-center justify-center text-lg">
+                <div class="w-9 h-9 rounded-xl bg-[#F1F7E4] text-[#718826] flex items-center justify-center text-base">
                     <i class="bi bi-bicycle"></i>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF5D6] text-[#536B20]">
                     +{{ $motorcyclesToday }} hari ini
                 </span>
             </div>
-            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-4 mb-1">
+            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-3 mb-1">
                 MOTOR TERPARKIR
             </div>
-            <div class="flex items-baseline">
-                <span class="text-3xl font-extrabold text-[#102D21] tracking-tight">{{ $occupiedMotorcycles }}</span>
-                <span class="text-xs text-[#8A958F] font-semibold ml-2">dari {{ $capacityMotorcycle }} slot</span>
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-2xl font-extrabold text-[#102D21] tracking-tight">{{ $occupiedMotorcycles }}</span>
+                <span class="text-xs text-[#8A958F] font-semibold whitespace-nowrap">dari {{ $capacityMotorcycle }} slot</span>
             </div>
         </div>
-        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-4">
+        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-3">
             <div class="bg-[#173F2E] h-full rounded-full transition-all duration-700" style="width: {{ $motorcycleOccupancyRate }}%"></div>
         </div>
     </div>
 
     {{-- Card 3: TRANSAKSI HARI INI --}}
-    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-5 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
+    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-4 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
         <div>
             <div class="flex items-center justify-between">
-                <div class="w-10 h-10 rounded-xl bg-[#FBEDE4] text-[#EA6546] flex items-center justify-center text-lg">
+                <div class="w-9 h-9 rounded-xl bg-[#FBEDE4] text-[#EA6546] flex items-center justify-center text-base">
                     <i class="bi bi-ticket-perforated-fill"></i>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF5D6] text-[#536B20]">
                     {{ $transactionChangePercentage }}
                 </span>
             </div>
-            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-4 mb-1">
+            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-3 mb-1">
                 TRANSAKSI HARI INI
             </div>
-            <div class="flex items-baseline">
-                <span class="text-3xl font-extrabold text-[#102D21] tracking-tight">{{ $displayedTransactions }}</span>
-                <span class="text-xs text-[#8A958F] font-semibold ml-2">tiket selesai</span>
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-2xl font-extrabold text-[#102D21] tracking-tight">{{ $displayedTransactions }}</span>
+                <span class="text-xs text-[#8A958F] font-semibold whitespace-nowrap">tiket selesai</span>
             </div>
         </div>
-        <div class="w-full bg-transparent h-1.5 mt-4"></div>
+        <div class="w-full bg-transparent h-1.5 mt-3"></div>
     </div>
 
     {{-- Card 4: PENDAPATAN HARI INI --}}
-    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-5 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
+    <div class="bg-white rounded-2xl border border-[#E0E5E2] p-4 shadow-xs flex flex-col justify-between hover:border-[#173F2E]/30 transition">
         <div>
             <div class="flex items-center justify-between">
-                <div class="w-10 h-10 rounded-xl bg-[#E7F0F3] text-[#3F7089] flex items-center justify-center text-lg">
+                <div class="w-9 h-9 rounded-xl bg-[#E7F0F3] text-[#3F7089] flex items-center justify-center text-base">
                     <i class="bi bi-wallet2"></i>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF5D6] text-[#536B20]">
-                    +8,6%
+                    {{ $revenueChangePercentage }}
                 </span>
             </div>
-            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-4 mb-1">
+            <div class="text-[10px] font-bold tracking-widest text-[#8A958F] uppercase mt-3 mb-1">
                 PENDAPATAN HARI INI
             </div>
-            <div class="flex items-baseline">
-                <span class="text-3xl font-extrabold text-[#102D21] tracking-tight">Rp{{ $revenueDisplay }}</span>
-                <span class="text-xs text-[#8A958F] font-semibold ml-2">Target Rp5,5 jt</span>
+            <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                <span class="text-2xl font-extrabold text-[#102D21] tracking-tight whitespace-nowrap">Rp{{ $revenueDisplay }}</span>
+                <span class="text-[11px] text-[#8A958F] font-semibold whitespace-nowrap">Target Rp5,5 jt</span>
             </div>
         </div>
-        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-4">
+        <div class="w-full bg-[#EEF2EF] h-1.5 rounded-full overflow-hidden mt-3">
             <div class="bg-[#173F2E] h-full rounded-full transition-all duration-700" style="width: {{ $revenueTargetRate }}%"></div>
         </div>
     </div>
@@ -134,11 +134,10 @@
                     <h2 class="text-base font-bold text-[#102D21] m-0">Tren kendaraan</h2>
                     <p class="text-xs text-[#8A958F] font-medium m-0 mt-0.5">Jumlah kendaraan masuk dan keluar hari ini</p>
                 </div>
-                <div class="relative">
-                    <button type="button" class="border border-[#E0E5E2] rounded-xl px-3 py-1.5 text-xs font-semibold text-[#102D21] bg-white flex items-center gap-1.5 hover:bg-gray-50 transition shadow-2xs">
-                        <span>Hari ini</span>
-                        <i class="bi bi-chevron-down text-[10px] text-[#8A958F]"></i>
-                    </button>
+                <div>
+                    <span class="border border-[#E0E5E2] rounded-xl px-3 py-1.5 text-xs font-semibold text-[#102D21] bg-white inline-flex items-center shadow-2xs">
+                        Hari ini
+                    </span>
                 </div>
             </div>
 
