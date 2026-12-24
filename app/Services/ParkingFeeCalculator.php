@@ -36,7 +36,7 @@ class ParkingFeeCalculator
 {
     // ─── Konstanta Tarif ─────────────────────────────────────────────────────
 
-    private const GRACE_PERIOD_MINUTES = 15;
+    private const GRACE_PERIOD_MINUTES = 999;
 
     private const MOTORCYCLE_FIRST_HOUR_FEE = 2_000;
     private const MOTORCYCLE_NEXT_HOUR_FEE  = 1_000;
