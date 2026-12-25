@@ -141,7 +141,7 @@
                 <span>{{ now()->setTimezone('Asia/Jakarta')->format('H:i') }} WIB</span>
             </div>
             <div class="text-[11px] text-[#617068]">
-                v2.2 &bull; ParkirPintar
+                v2.3 &bull; ParkirPintar
             </div>
         </div>
     </div>
